@@ -19,6 +19,20 @@ if _BOT_DIR not in sys.path:
 
 load_dotenv()
 
+# httpx crashes parsing bracketed IPv6 NO_PROXY entries ([::1] ->
+# InvalidURL Invalid port ':1]'), which broke every AI request on hosts
+# whose proxy env includes them. Strip brackets before any httpx client.
+for _k in ("NO_PROXY", "no_proxy"):
+    if os.environ.get(_k):
+        _seen = []
+        for _p in os.environ[_k].split(","):
+            _p = _p.strip()
+            if _p.startswith("[") and _p.endswith("]"):
+                _p = _p[1:-1]
+            if _p and _p not in _seen:
+                _seen.append(_p)
+        os.environ[_k] = ",".join(_seen)
+
 from logging_setup import setup_logging, get_logger, new_cid, ctx_extra, timed, log_exception
 
 log = setup_logging()
