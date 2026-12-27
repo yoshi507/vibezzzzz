@@ -375,8 +375,19 @@ async def on_ready():
 
     if not getattr(bot, "_dashboard_started", False):
         bot._dashboard_started = True
-        log.info("Starting dashboard task on port %s", DASHBOARD_PORT)
-        asyncio.create_task(start_dashboard())
+        if os.getenv("DASHBOARD_URL", "").strip():
+            # Hosted Vercel dashboard: poll it for commands + post status
+            # snapshots, and skip the local FastAPI dashboard (web.py).
+            try:
+                from dashboard_sync import start_dashboard_sync
+
+                start_dashboard_sync(bot, DB_PATH)
+                log.info("Vercel dashboard sync enabled — local dashboard skipped")
+            except Exception as e:
+                log.warning("Dashboard sync failed to start: %s", e)
+        else:
+            log.info("Starting dashboard task on port %s", DASHBOARD_PORT)
+            asyncio.create_task(start_dashboard())
 
 
 async def _sync_slash_commands():

@@ -1,0 +1,1 @@
+{"dependencies":{"@vercel/blob":"3.0.1","next":"16.5.3","react":"19.3.1","react-dom":"19.3.1"},"engines":{"node":">=20.9.0"},"name":"vibezzzzz-dashboard","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"version":"1.0.0"}
