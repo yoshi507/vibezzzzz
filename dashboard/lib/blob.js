@@ -27,7 +27,7 @@ export async function writeJson(pathname, data) {
     access: 'private',
     allowOverwrite: true,
     addRandomSuffix: false,
-    cacheControlMaxAge: 0,
+    cacheControlMaxAge: 60,
     contentType: 'application/json',
   });
 }
