@@ -517,13 +517,21 @@ async def build_snapshot(
 # ── polling loop ──────────────────────────────────────────────────────────
 
 def _make_client(secret: str, transport: Optional[httpx.AsyncBaseTransport] = None) -> httpx.AsyncClient:
-    # trust_env defaults to True: HTTP(S)_PROXY / ALL_PROXY / NO_PROXY from
-    # the environment are respected. Do not hardcode a proxy or bypass here.
+    # Explicit proxy from env + trust_env=False: httpx's NO_PROXY parsing
+    # chokes on bracketed IPv6 entries (e.g. "[::1]") in some environments,
+    # which killed the sync task at client creation. The dashboard is a
+    # public https URL, so the egress proxy (when set) is always correct.
+    proxy = (
+        os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")
+        or os.getenv("ALL_PROXY") or os.getenv("all_proxy") or None
+    )
     return httpx.AsyncClient(
         timeout=HTTP_TIMEOUT_S,
         follow_redirects=True,
         headers={"x-bot-secret": secret, "user-agent": "vibezzzzz-dashboard-sync"},
         transport=transport,
+        proxy=proxy if transport is None else None,
+        trust_env=False,
     )
 
 
